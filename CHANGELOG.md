@@ -6,6 +6,34 @@ messages de commit ([Conventional Commits](https://www.conventionalcommits.org/f
 voir `CONTRIBUTING.md`). Pour le résumé rédigé à la main par version
 (type de release, rétro-compatibilité), voir `release-note.md`.
 
+## [0.0.3] - 2026-12-07
+
+### Autres
+
+- Release 0.0.3 (6884329)
+
+
+### Corrigé
+
+- Resoudre aussi le ${revision} du pom.xml source avant publication (ad80af0)
+
+
+### Divers
+
+- Met a jour version-suggestion.json (REL-050) [skip ci] (26f7bf3)
+
+- Repasser en 0.0.3-SNAPSHOT (09665c9)
+
+- Met a jour version-suggestion.json (REL-050) [skip ci] (f0e3243)
+
+
+### Documentation
+
+- Met a jour CHANGELOG.md (v0.0.2) [skip ci] (d55c9c9)
+
+- Ajouter la section 0.0.3 (df67c5e)
+
+
 ## [0.0.2] - 2026-12-07
 
 ### Autres
