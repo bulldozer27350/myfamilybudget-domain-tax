@@ -1,6 +1,7 @@
 package com.moe.myfamilybudget.domain.tax.core.persistence;
 
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -14,4 +15,8 @@ import org.springframework.stereotype.Repository;
 public interface FiscalRateOverrideRepository extends JpaRepository<FiscalRateOverrideEntity, Long> {
 
     List<FiscalRateOverrideEntity> findAllByOrderByPositionAsc();
+
+    List<FiscalRateOverrideEntity> findAllByWorkspaceIdOrderByPositionAsc(UUID workspaceId);
+
+    void deleteAllByWorkspaceId(UUID workspaceId);
 }

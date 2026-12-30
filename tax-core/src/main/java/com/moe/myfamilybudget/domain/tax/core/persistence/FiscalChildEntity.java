@@ -7,6 +7,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Enfant a charge du foyer fiscal, cible JPA autonome du domaine Fiscalite (DB-1010).
  *
@@ -17,7 +19,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "fiscal_child")
-public class FiscalChildEntity {
+public class FiscalChildEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

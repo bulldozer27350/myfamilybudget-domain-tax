@@ -1,6 +1,7 @@
 package com.moe.myfamilybudget.domain.tax.core.persistence;
 
 import java.util.Optional;
+import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
@@ -13,4 +14,8 @@ import org.springframework.stereotype.Repository;
 public interface FiscalSettingsRepository extends JpaRepository<FiscalSettingsEntity, Long> {
 
     Optional<FiscalSettingsEntity> findFirstByOrderByIdAsc();
+
+    Optional<FiscalSettingsEntity> findByWorkspaceId(UUID workspaceId);
+
+    void deleteAllByWorkspaceId(UUID workspaceId);
 }
