@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Taux d'imposition force pour une annee, cible JPA autonome du domaine Fiscalite (DB-1010).
  *
@@ -19,7 +21,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "fiscal_rate_override")
-public class FiscalRateOverrideEntity {
+public class FiscalRateOverrideEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

@@ -2,6 +2,7 @@ package com.moe.myfamilybudget.domain.tax.core.persistence;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.UUID;
 
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Primary;
@@ -18,6 +19,7 @@ import com.moe.myfamilybudget.domain.tax.port.TaxSettingField;
 import com.moe.myfamilybudget.domain.tax.port.TaxSettingsReader;
 import com.moe.myfamilybudget.domain.tax.port.TaxSnapshotWriter;
 import com.moe.myfamilybudget.domain.tax.port.TaxWriter;
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 
 /**
  * Adaptateur JPA du silo Fiscalite (R-42, lot B) : implemente {@link TaxReader}, {@link TaxWriter},
@@ -68,23 +70,27 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
 
     @Override
     public List<TaxChildModel> getTaxChildren() {
-        return FiscalEntityMapper.toChildModels(childRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return FiscalEntityMapper.toChildModels(childRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<TaxBracketModel> getTaxBrackets() {
-        List<TaxBracketModel> models = FiscalEntityMapper.toBracketModels(bracketRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        List<TaxBracketModel> models = FiscalEntityMapper.toBracketModels(bracketRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
         return models.isEmpty() ? DEFAULT_BRACKETS : models;
     }
 
     @Override
     public List<TaxRateOverrideModel> getTaxRateOverrides() {
-        return FiscalEntityMapper.toRateOverrideModels(rateOverrideRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return FiscalEntityMapper.toRateOverrideModels(rateOverrideRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     @Override
     public List<TaxActualOverrideModel> getTaxActualOverrides() {
-        return FiscalEntityMapper.toActualOverrideModels(actualOverrideRepo.findAllByOrderByPositionAsc());
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return FiscalEntityMapper.toActualOverrideModels(actualOverrideRepo.findAllByWorkspaceIdOrderByPositionAsc(workspaceId));
     }
 
     // -------------------------------------------------------------------------
@@ -93,7 +99,8 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
 
     @Override
     public TaxSettingsModel getTaxSettings() {
-        return settingsRepo.findFirstByOrderByIdAsc()
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        return settingsRepo.findByWorkspaceId(workspaceId)
                 .map(FiscalSettingsMapper::toModel)
                 .orElseGet(() -> new TaxSettingsModel(DEFAULT_CHILD_EXIT_AGE, DEFAULT_TAX_ABATTEMENT));
     }
@@ -126,8 +133,13 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
             return;
         }
 
-        FiscalSettingsEntity entity = settingsRepo.findFirstByOrderByIdAsc()
-                .orElseGet(FiscalSettingsEntity::new);
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        FiscalSettingsEntity entity = settingsRepo.findByWorkspaceId(workspaceId)
+                .orElseGet(() -> {
+                    FiscalSettingsEntity created = new FiscalSettingsEntity();
+                    created.setWorkspaceId(workspaceId);
+                    return created;
+                });
 
         switch (field) {
             case CHILD_EXIT_AGE -> entity.setChildExitAge(toInteger(value, DEFAULT_CHILD_EXIT_AGE));
@@ -156,10 +168,13 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
         rewriteRateOverrides(orEmpty(rateOverrides));
         rewriteActualOverrides(orEmpty(actualOverrides));
 
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
         if (settings != null) {
-            settingsRepo.deleteAll();
+            settingsRepo.deleteAllByWorkspaceId(workspaceId);
             settingsRepo.flush();
-            settingsRepo.save(FiscalSettingsMapper.toEntity(settings));
+            FiscalSettingsEntity entity = FiscalSettingsMapper.toEntity(settings);
+            entity.setWorkspaceId(workspaceId);
+            settingsRepo.save(entity);
         }
 
         publishMutated("replace");
@@ -171,7 +186,8 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
         rewriteBrackets(List.of());
         rewriteRateOverrides(List.of());
         rewriteActualOverrides(List.of());
-        settingsRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        settingsRepo.deleteAllByWorkspaceId(workspaceId);
         settingsRepo.flush();
         publishMutated("reset");
     }
@@ -181,34 +197,46 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
     // -------------------------------------------------------------------------
 
     private void rewriteChildren(List<TaxChildModel> models) {
-        childRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        childRepo.deleteAllByWorkspaceId(workspaceId);
         childRepo.flush();
         if (!models.isEmpty()) {
-            childRepo.saveAll(FiscalEntityMapper.toChildEntities(models));
+            List<FiscalChildEntity> entities = FiscalEntityMapper.toChildEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            childRepo.saveAll(entities);
         }
     }
 
     private void rewriteBrackets(List<TaxBracketModel> models) {
-        bracketRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        bracketRepo.deleteAllByWorkspaceId(workspaceId);
         bracketRepo.flush();
         if (!models.isEmpty()) {
-            bracketRepo.saveAll(FiscalEntityMapper.toBracketEntities(models));
+            List<FiscalBracketEntity> entities = FiscalEntityMapper.toBracketEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            bracketRepo.saveAll(entities);
         }
     }
 
     private void rewriteRateOverrides(List<TaxRateOverrideModel> models) {
-        rateOverrideRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        rateOverrideRepo.deleteAllByWorkspaceId(workspaceId);
         rateOverrideRepo.flush();
         if (!models.isEmpty()) {
-            rateOverrideRepo.saveAll(FiscalEntityMapper.toRateOverrideEntities(models));
+            List<FiscalRateOverrideEntity> entities = FiscalEntityMapper.toRateOverrideEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            rateOverrideRepo.saveAll(entities);
         }
     }
 
     private void rewriteActualOverrides(List<TaxActualOverrideModel> models) {
-        actualOverrideRepo.deleteAll();
+        UUID workspaceId = WorkspaceContext.requireCurrentWorkspaceId();
+        actualOverrideRepo.deleteAllByWorkspaceId(workspaceId);
         actualOverrideRepo.flush();
         if (!models.isEmpty()) {
-            actualOverrideRepo.saveAll(FiscalEntityMapper.toActualOverrideEntities(models));
+            List<FiscalActualOverrideEntity> entities = FiscalEntityMapper.toActualOverrideEntities(models);
+            entities.forEach(e -> e.setWorkspaceId(workspaceId));
+            actualOverrideRepo.saveAll(entities);
         }
     }
 

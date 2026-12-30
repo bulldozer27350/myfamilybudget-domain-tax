@@ -8,6 +8,9 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
+
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
 
 /**
  * Paramètres généraux dont le silo Fiscalité est propriétaire (SILO-220, lot A) : âge de sortie des enfants et
@@ -19,8 +22,10 @@ import jakarta.persistence.Table;
  * dans la table historique.
  */
 @Entity
-@Table(name = "fiscal_settings")
-public class FiscalSettingsEntity {
+@Table(name = "fiscal_settings", uniqueConstraints = {
+        @UniqueConstraint(name = "uq_fiscal_settings_workspace", columnNames = "workspace_id")
+})
+public class FiscalSettingsEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

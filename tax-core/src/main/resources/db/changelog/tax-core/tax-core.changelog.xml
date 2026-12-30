@@ -75,4 +75,74 @@
         </createTable>
     </changeSet>
 
+    <changeSet author="epic-08" id="tax-core-6-workspace-columns">
+        <addColumn tableName="fiscal_actual_override">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="fiscal_bracket">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="fiscal_child">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="fiscal_rate_override">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addColumn tableName="fiscal_settings">
+            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+                <constraints nullable="false"/>
+            </column>
+        </addColumn>
+        <addUniqueConstraint tableName="fiscal_settings"
+                             columnNames="workspace_id"
+                             constraintName="uq_fiscal_settings_workspace"/>
+    </changeSet>
+
+    <changeSet author="epic-08" id="tax-core-7-workspace-rls-pg" dbms="postgresql">
+        <sql splitStatements="false">
+            ALTER TABLE fiscal_actual_override ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE fiscal_actual_override FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_fiscal_actual_override ON fiscal_actual_override;
+            CREATE POLICY workspace_isolation_fiscal_actual_override ON fiscal_actual_override
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE fiscal_bracket ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE fiscal_bracket FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_fiscal_bracket ON fiscal_bracket;
+            CREATE POLICY workspace_isolation_fiscal_bracket ON fiscal_bracket
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE fiscal_child ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE fiscal_child FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_fiscal_child ON fiscal_child;
+            CREATE POLICY workspace_isolation_fiscal_child ON fiscal_child
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE fiscal_rate_override ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE fiscal_rate_override FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_fiscal_rate_override ON fiscal_rate_override;
+            CREATE POLICY workspace_isolation_fiscal_rate_override ON fiscal_rate_override
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+
+            ALTER TABLE fiscal_settings ENABLE ROW LEVEL SECURITY;
+            ALTER TABLE fiscal_settings FORCE ROW LEVEL SECURITY;
+            DROP POLICY IF EXISTS workspace_isolation_fiscal_settings ON fiscal_settings;
+            CREATE POLICY workspace_isolation_fiscal_settings ON fiscal_settings
+                USING (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid)
+                WITH CHECK (workspace_id = NULLIF(current_setting('app.workspace_id', true), '')::uuid);
+        </sql>
+    </changeSet>
+
 </databaseChangeLog>

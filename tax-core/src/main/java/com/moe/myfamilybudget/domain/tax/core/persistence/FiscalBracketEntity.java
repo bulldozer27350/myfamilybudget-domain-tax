@@ -9,6 +9,8 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceScopedEntity;
+
 /**
  * Tranche du bareme fiscal (plafond {@code upTo} nul = derniere tranche), cible JPA autonome du domaine Fiscalite (DB-1010).
  *
@@ -19,7 +21,7 @@ import jakarta.persistence.Table;
  */
 @Entity
 @Table(name = "fiscal_bracket")
-public class FiscalBracketEntity {
+public class FiscalBracketEntity extends WorkspaceScopedEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
