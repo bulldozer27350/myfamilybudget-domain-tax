@@ -77,27 +77,27 @@
 
     <changeSet author="epic-08" id="tax-core-6-workspace-columns">
         <addColumn tableName="fiscal_actual_override">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="fiscal_bracket">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="fiscal_child">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="fiscal_rate_override">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
         <addColumn tableName="fiscal_settings">
-            <column name="workspace_id" type="UUID" defaultValue="00000000-0000-0000-0000-000000000001">
+            <column name="workspace_id" type="UUID" defaultValueComputed="CAST('00000000-0000-0000-0000-000000000001' AS UUID)">
                 <constraints nullable="false"/>
             </column>
         </addColumn>
