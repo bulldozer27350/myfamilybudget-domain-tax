@@ -4,6 +4,8 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
@@ -32,6 +34,8 @@ import com.moe.myfamilybudget.infra.jpa.workspace.WorkspaceContext;
 @Component
 @Primary
 public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, TaxSnapshotWriter {
+
+    private static final Logger LOG = LoggerFactory.getLogger(JpaTaxStore.class);
 
     private static final List<TaxBracketModel> DEFAULT_BRACKETS = List.of(
             new TaxBracketModel("tb_1", new BigDecimal("11294"), BigDecimal.ZERO),
@@ -265,6 +269,7 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
             }
             return new BigDecimal(text);
         } catch (Exception e) {
+            LOG.warn("Valeur numerique decimale illisible, valeur par defaut '{}' utilisee : '{}'", fallback, value, e);
             return fallback;
         }
     }
@@ -286,6 +291,7 @@ public class JpaTaxStore implements TaxReader, TaxWriter, TaxSettingsReader, Tax
             }
             return Integer.parseInt(text);
         } catch (Exception e) {
+            LOG.warn("Valeur entiere illisible, valeur par defaut '{}' utilisee : '{}'", fallback, value, e);
             return fallback;
         }
     }
