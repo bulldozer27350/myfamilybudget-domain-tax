@@ -18,6 +18,8 @@
     }
   ],
   "commits_since_last_tag": [
+    "fix(persistence): journaliser les valeurs numériques illisibles dans JpaTaxStore",
+    "chore: met a jour version-suggestion.json (REL-050) [skip ci]",
     "fix(tax-core): corrige le defaut UUID non quote du changelog workspace_id",
     "chore: met a jour version-suggestion.json (REL-050) [skip ci]",
     "fix(tax): reouvre la version en 0.1.0-SNAPSHOT apres le merge multi_users",
